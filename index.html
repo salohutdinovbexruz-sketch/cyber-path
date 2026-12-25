@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberPath</title>
+<style>
+  :root{--bg:#05080d;--surface:#0c121b;--surface2:#111a26;--text:#d9f5e6;--muted:#6f8a7d;--accent:#3dffa0;--accent2:#22c3ff;--warn:#ffb547;--danger:#ff6b6b;--border:#1a2a24}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6;min-height:100vh;overflow-x:hidden}
+  #fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .blob{position:fixed;border-radius:50%;filter:blur(110px);opacity:.2;z-index:0;pointer-events:none;animation:float 20s ease-in-out infinite}
+  .b1{width:420px;height:420px;background:var(--accent);top:-120px;left:-120px}
+  .b2{width:380px;height:380px;background:var(--accent2);bottom:-120px;right:-100px;animation-delay:-8s}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,-40px)}}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 22px}
+  .view{display:none;position:relative;z-index:1}
+  .view.active{display:block}
+  .label{color:var(--accent);font-family:Consolas,monospace;font-size:.85rem}
+  .label::before{content:"> "}
+  .muted{color:var(--muted)}
+  h1,h2,h3{line-height:1.25}
+  h2{font-size:1.8rem;margin:8px 0 12px}
+  h3{font-size:1.1rem}
+  .btn{display:inline-block;padding:11px 20px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;font-size:.92rem;font-family:inherit;text-decoration:none}
+  .btn.primary{background:var(--accent);color:#04110a;border-color:var(--accent)}
+  .btn.danger{color:var(--danger);border-color:rgba(255,107,107,.4)}
+  .btn.small{padding:6px 12px;font-size:.8rem}
+  .btn.full{width:100%}
+  .btn:hover{opacity:.88}
+  input,textarea{width:100%;padding:11px 14px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:.94rem;margin-bottom:10px}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--accent2);border-color:transparent}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .msg{font-size:.9rem;min-height:22px;margin-top:6px;color:var(--accent)}
+  .msg.err{color:var(--danger)}
+  .hidden{display:none!important}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(5,8,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .nav{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{font-family:Consolas,monospace;font-weight:700;color:var(--text)}
+  .logo span{color:var(--accent)}
+
+  /* REKLAMA */
+  .ad{background:var(--surface2);border:1px dashed var(--warn);border-radius:12px;padding:16px 18px;position:relative}
+  .ad .tag{position:absolute;top:8px;right:10px;font-size:.66rem;color:var(--warn);font-family:Consolas,monospace}
+  .ad b{display:block;margin-bottom:4px;padding-right:70px}
+  .ad p{color:var(--muted);font-size:.9rem}
+  .ad a{color:var(--accent2);font-size:.88rem}
+  .ad-slot{margin:22px 0}
+
+  /* KIRISH */
+  .hero{padding:50px 0 30px}
+  .hero h1{font-size:clamp(2rem,6vw,3.6rem);margin:14px 0 16px;letter-spacing:-1px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--muted);max-width:640px}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:30px 0}
+  .feat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .feat b{color:var(--accent)}
+  .feat p{color:var(--muted);font-size:.9rem}
+
+  /* AKKAUNT */
+  .auth{max-width:420px;margin:50px auto 20px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tab{flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;font-family:inherit}
+  .tab.on{background:var(--accent);color:#04110a;font-weight:600;border-color:var(--accent)}
+
+  /* ASOSIY SAHIFA */
+  .app-grid{display:grid;grid-template-columns:1fr 280px;gap:26px;padding:28px 0 40px}
+  @media(max-width:860px){.app-grid{grid-template-columns:1fr}.aside{order:-1}}
+  .aside{position:sticky;top:80px;align-self:start;display:grid;gap:14px}
+  .sec{margin-bottom:46px;scroll-margin-top:80px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar input{margin:0;flex:1;min-width:200px}
+  .chip{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;font-family:inherit;font-size:.86rem}
+  .chip.on{background:var(--accent);color:#04110a;border-color:var(--accent);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:rgba(61,255,160,.45);transform:translateY(-2px)}
+  .card p{color:var(--muted);font-size:.9rem}
+  .card ul{margin-left:18px;color:var(--muted);font-size:.88rem}
+  .lvl{color:var(--accent2);font-family:Consolas,monospace;font-size:.72rem;text-transform:uppercase}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .item.done{border-color:rgba(61,255,160,.45)}
+  .item p{color:var(--muted);font-size:.88rem}
+  .bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:8px 0 14px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .cert{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .cert.earned{border-color:rgba(61,255,160,.5)}
+  .cert .org{color:var(--accent2);font-size:.84rem}
+  .cert p{color:var(--muted);font-size:.9rem;flex:1}
+  .quiz{max-width:720px}
+  .q-text{font-size:1.05rem;font-weight:600;margin-bottom:12px}
+  .opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);cursor:pointer;font-family:inherit;font-size:.95rem}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--accent);background:rgba(61,255,160,.1)}
+  .opt.wrong{border-color:var(--danger);background:rgba(255,107,107,.1)}
+  details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600}
+  details p{margin-top:8px;color:var(--muted);font-size:.94rem}
+  footer{padding:26px 0;color:var(--muted);font-size:.85rem;text-align:center;position:relative;z-index:1}
+
+  /* ADMIN */
+  .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .pane{display:none;margin-bottom:20px}
+  .pane.on{display:block}
+  .pane h3{margin:20px 0 10px}
+
+  /* SERTIFIKAT MODAL */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal.open{display:flex}
+  .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:100%;max-width:680px;max-height:92vh;overflow:auto}
+  #certPrint{margin-top:16px;background:#fff;color:#111;border:8px double #0a7a4d;border-radius:8px;padding:40px 30px;text-align:center;font-family:Georgia,serif}
+  #certPrint .c-title{font-size:1.9rem;letter-spacing:3px;color:#0a7a4d}
+  #certPrint .c-name{font-size:2rem;margin:22px 0 10px;border-bottom:2px solid #111;display:inline-block;padding:0 18px}
+  #certPrint .c-course{font-size:1.15rem;margin-top:14px}
+  #certPrint .c-foot{margin-top:26px;font-size:.9rem;color:#444}
+
+  /* AI YORDAMCHI */
+  #aiBtn{position:fixed;right:22px;bottom:22px;z-index:200;width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);color:#04110a;font-size:1.4rem;cursor:pointer;box-shadow:0 8px 24px rgba(61,255,160,.35)}
+  #aiBox{position:fixed;right:22px;bottom:90px;z-index:200;width:min(380px,calc(100vw - 44px));height:500px;max-height:70vh;background:var(--surface);border:1px solid var(--border);border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  #aiBox.open{display:flex}
+  #aiHead{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-family:Consolas,monospace;color:var(--accent)}
+  #aiHead button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+  #aiMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .aiM{padding:10px 12px;border-radius:12px;font-size:.92rem;line-height:1.5;white-space:pre-wrap;max-width:88%}
+  .aiM.user{align-self:flex-end;background:var(--accent);color:#04110a}
+  .aiM.bot{align-self:flex-start;background:var(--surface2);border:1px solid var(--border)}
+  #aiForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+  #aiInput{flex:1;margin:0}
+  #aiForm button{padding:10px 14px;border-radius:8px;border:none;background:var(--accent);color:#04110a;font-weight:600;cursor:pointer}
+  #aiForm button:disabled{opacity:.5}
+
+  @media print{
+    body *{visibility:hidden}
+    #certPrint,#certPrint *{visibility:visible}
+    #certPrint{position:absolute;left:0;top:0;width:100%;margin:0;border-radius:0}
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<!-- 1. KIRISH SAHIFASI -->
+<div class="view active" id="vLanding">
+  <div class="wrap">
+    <header class="topbar" style="margin:0 -22px;padding:0 22px">
+      <div class="nav"><span class="logo">cyber<span>/</span>path</span>
+        <button class="btn primary small" data-go="auth" data-tab="login">Kirish</button></div>
+    </header>
+    <div class="ad-slot" id="adsTop"></div>
+    <div class="hero">
+      <span class="label">Etik xakerlik va kiberxavfsizlik</span>
+      <h1>Himoya qilishni biladiganlar <em>kam</em>, ularga talab esa doim katta.</h1>
+      <p>Yo'nalishlarni o'rganing, o'quv yo'lini bosqichma-bosqich bajaring, mashqlar va sertifikatlaringizni kuzating.</p>
+      <div class="row" style="margin-top:24px">
+        <button class="btn primary" data-go="auth" data-tab="register">Ro'yxatdan o'tish</button>
+        <button class="btn" data-go="auth" data-tab="login">Hisobga kirish</button>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feat"><b>Yo'nalishlar</b><p>Himoya, penetratsion test, forensika, bulut va muvofiqlik.</p></div>
+      <div class="feat"><b>O'quv yo'li</b><p>Noldan boshlab 6 bosqich. Progressingiz hisobingizda saqlanadi.</p></div>
+      <div class="feat"><b>Qonuniy mashqlar</b><p>Ruxsat berilgan muhitda o'rganish platformalari.</p></div>
+    </div>
+    <footer>© 2026 CyberPath. O'quv maqsadida.</footer>
+  </div>
+</div>
+
+<!-- 2. AKKAUNT -->
+<div class="view" id="vAuth">
+  <div class="wrap">
+    <header class="topbar" style="margin:0 -22px;padding:0 22px">
+      <div class="nav"><span class="logo">cyber<span>/</span>path</span>
+        <button class="btn small" data-go="landing">Orqaga</button></div>
+    </header>
+    <div class="auth panel">
+      <div class="tabs">
+        <button class="tab on" id="tabLogin">Kirish</button>
+        <button class="tab" id="tabRegister">Ro'yxatdan o'tish</button>
+      </div>
+      <div id="formLogin">
+        <input id="lUser" placeholder="Foydalanuvchi nomi" autocomplete="username">
+        <input id="lPass" type="password" placeholder="Parol" autocomplete="current-password">
+        <button class="btn primary full" id="btnLogin">Kirish</button>
+        <div class="msg err" id="lMsg"></div>
+      </div>
+      <div id="formRegister" class="hidden">
+        <input id="rUser" placeholder="Foydalanuvchi nomi (3+ belgi)" autocomplete="username">
+        <input id="rPass" type="password" placeholder="Parol (6+ belgi)" autocomplete="new-password">
+        <input id="rPass2" type="password" placeholder="Parolni takrorlang" autocomplete="new-password">
+        <button class="btn primary full" id="btnRegister">Hisob yaratish</button>
+        <div class="msg err" id="rMsg"></div>
+      </div>
+      <p class="muted" style="font-size:.8rem;margin-top:14px">Ma'lumotlar shu brauzerda saqlanadi.</p>
+    </div>
+    <div class="ad-slot" id="adsAuth" style="max-width:420px;margin:0 auto"></div>
+  </div>
+</div>
+
+<!-- 3. ASOSIY SAHIFA -->
+<div class="view" id="vApp">
+  <header class="topbar">
+    <div class="wrap nav">
+      <span class="logo">cyber<span>/</span>path</span>
+      <div class="row">
+        <span class="muted" style="font-size:.88rem" id="who"></span>
+        <button class="btn small hidden" id="goAdmin">Admin panel</button>
+        <button class="btn small danger" data-logout>Chiqish</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap app-grid">
+    <main>
+      <section class="sec" id="yonalish">
+        <span class="label">Yo'nalishlar</span>
+        <h2>Asosiy yo'nalishlar</h2>
+        <div class="toolbar"><input id="search" type="search" placeholder="Qidirish (masalan: cloud, forensika)..."></div>
+        <div class="toolbar" id="filters">
+          <button class="chip on" data-cat="all">Hammasi</button>
+          <button class="chip" data-cat="defense">Himoya</button>
+          <button class="chip" data-cat="offense">Pentest</button>
+          <button class="chip" data-cat="cloud">Bulut</button>
+          <button class="chip" data-cat="app">AppSec</button>
+          <button class="chip" data-cat="grc">GRC</button>
+        </div>
+        <div class="grid" id="courses"></div>
+      </section>
+
+      <section class="sec" id="yol">
+        <span class="label">O'quv yo'li</span>
+        <h2>Sizning progressingiz</h2>
+        <div class="muted" id="stepsText"></div>
+        <div class="bar"><i id="stepsBar"></i></div>
+        <div id="steps"></div>
+      </section>
+
+      <section class="sec" id="platforma">
+        <span class="label">Mashq platformalari</span>
+        <h2>Qonuniy mashq muhitlari</h2>
+        <p class="muted" style="margin-bottom:14px">Ko'rganingizni belgilang.</p>
+        <div id="plats"></div>
+      </section>
+
+      <section class="sec" id="sertifikat">
+        <span class="label">Sertifikatlar</span>
+        <h2>Sohadagi sertifikatlar</h2>
+        <p class="muted" style="margin-bottom:14px">Olgan sertifikatingizni belgilang va shaxsiy sertifikatni chop eting.</p>
+        <div class="grid" id="certs"></div>
+      </section>
+
+      <section class="sec" id="test">
+        <span class="label">Mini test</span>
+        <h2>Bilimingizni tekshiring</h2>
+        <div class="panel quiz">
+          <div class="q-text" id="qText"></div>
+          <div id="qOpts"></div>
+          <div class="muted" id="qExplain" style="min-height:24px;font-size:.92rem;margin-top:8px"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary hidden" id="qNext">Keyingi savol</button>
+            <button class="btn hidden" id="qRestart">Qayta boshlash</button>
+          </div>
+          <div id="qScore" style="margin-top:14px;color:var(--accent);font-family:Consolas,monospace"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="savol">
+        <span class="label">Savol-javob</span>
+        <h2>Ko'p so'raladigan savollar</h2>
+        <details><summary>Kiberxavfsizlikka kirish uchun dasturchi bo'lish shartmi?</summary><p>Shart emas, lekin dasturlash asoslari foydali. GRC kabi yo'nalishlarda texnik bo'lmaganlar ham ishlaydi.</p></details>
+        <details><summary>Qaysi sertifikat birinchi bo'lishi kerak?</summary><p>Ko'pchilik uchun CompTIA Security+ yoki eJPT yaxshi boshlanish. Tanlov maqsadingizga bog'liq.</p></details>
+        <details><summary>Hack qilishni o'rganish qonuniymi?</summary><p>Ha, agar mashqlar ruxsat berilgan muhitda, masalan ro'yxatdagi platformalarda bajarilsa. Ruxsatsiz kirish qonunga zid.</p></details>
+        <details><summary>Sohada ish topish qiyinmi?</summary><p>Raqobat bor, lekin malakali mutaxassislar kam. Amaliy tajriba, CTF natijalari va hisobotlar sizni ajratadi.</p></details>
+      </section>
+
+      <section class="sec" id="aloqa">
+        <span class="label">Aloqa</span>
+        <h2>Savolingiz bormi?</h2>
+        <form class="panel" id="contactForm" style="max-width:640px">
+          <input id="cName" placeholder="Ismingiz" required>
+          <input id="cEmail" type="email" placeholder="Elektron pochta" required>
+          <textarea id="cText" placeholder="Xabaringiz" required></textarea>
+          <button class="btn primary" type="submit">Yuborish</button>
+          <div class="msg" id="contactMsg"></div>
+        </form>
+      </section>
+    </main>
+
+    <aside class="aside">
+      <div id="adsSide" style="display:grid;gap:14px"></div>
+    </aside>
+  </div>
+  <footer>© 2026 CyberPath. O'quv maqsadida.</footer>
+</div>
+
+<!-- 4. ADMIN PANEL -->
+<div class="view" id="vAdmin">
+  <header class="topbar">
+    <div class="wrap nav">
+      <span class="logo">cyber<span>/</span>path <span class="muted" style="font-size:.8rem">· admin</span></span>
+      <div class="row">
+        <button class="btn small" data-go="app">Saytga qaytish</button>
+        <button class="btn small danger" data-logout>Chiqish</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap" style="padding:28px 0 40px">
+    <span class="label">Boshqaruv</span>
+    <h2>Admin panel</h2>
+    <div class="admin-tabs">
+      <button class="chip on" data-pane="pUsers">Foydalanuvchilar</button>
+      <button class="chip" data-pane="pAds">Reklamalar</button>
+      <button class="chip" data-pane="pCerts">Sertifikatlar</button>
+      <button class="chip" data-pane="pMsgs">Xabarlar</button>
+      <button class="chip" data-pane="pPass">Admin paroli</button>
+    </div>
+
+    <div class="panel pane on" id="pUsers"><div id="userList"></div></div>
+
+    <div class="panel pane" id="pAds">
+      <input id="adTitle" placeholder="Reklama sarlavhasi">
+      <textarea id="adText" placeholder="Reklama matni"></textarea>
+      <input id="adLink" placeholder="Havola (ixtiyoriy, https://...)">
+      <button class="btn primary" id="btnAddAd">Reklama qo'shish</button>
+      <div class="msg" id="adMsg"></div>
+      <h3>Mavjud reklamalar</h3>
+      <div id="adList"></div>
+    </div>
+
+    <div class="panel pane" id="pCerts">
+      <input id="ncName" placeholder="Sertifikat nomi (masalan: OSCP)">
+      <input id="ncOrg" placeholder="Beruvchi tashkilot">
+      <input id="ncDesc" placeholder="Qisqa tavsif">
+      <button class="btn primary" id="btnAddCert">Qo'shish</button>
+      <div class="msg" id="ncMsg"></div>
+      <h3>Mavjud sertifikatlar</h3>
+      <div id="certAdminList"></div>
+    </div>
+
+    <div class="panel pane" id="pMsgs">
+      <div class="row" style="margin-bottom:12px"><button class="btn danger small" id="btnClearMsgs">Hammasini o'chirish</button></div>
+      <div id="msgList"></div>
+    </div>
+
+    <div class="panel pane" id="pPass">
+      <input id="np1" type="password" placeholder="Yangi admin paroli (6+ belgi)">
+      <input id="np2" type="password" placeholder="Takrorlang">
+      <button class="btn primary" id="btnAdminPass">Saqlash</button>
+      <div class="msg" id="passMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SERTIFIKAT MODAL -->
+<div class="modal" id="certModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0">Sertifikatni chop etish</h3>
+    <input id="certHolder" placeholder="Ismingizni kiriting">
+    <div id="certPrint">
+      <div class="c-title">SERTIFIKAT</div>
+      <div>Ushbu sertifikat quyidagi shaxsga berildi:</div>
+      <div class="c-name" id="pName">—</div>
+      <div class="c-course">Muvaffaqiyatli o'tgan: <b id="pCourse">—</b></div>
+      <div class="c-foot"><span id="pOrg"></span> · <span id="pDate"></span></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="btnPrint">Chop etish / PDF</button>
+      <button class="btn" id="btnCloseModal">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI YORDAMCHI -->
+<button id="aiBtn" aria-label="AI yordamchi">🤖</button>
+<div id="aiBox">
+  <div id="aiHead"><span>AI yordamchi</span><button id="aiClose" aria-label="Yopish">✕</button></div>
+  <div id="aiMsgs"></div>
+  <form id="aiForm">
+    <input id="aiInput" placeholder="Savolingizni yozing..." autocomplete="off" maxlength="2000">
+    <button type="submit" id="aiSend">Yuborish</button>
+  </form>
+</div>
+
+<script>
+/* ========== YORDAMCHILAR ========== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+async function hashPass(s) {
+  if (crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  return 'h' + [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0);
+}
+
+/* ========== MA'LUMOTLAR ========== */
+const COURSES = [
+  { cat:'defense', lvl:"Boshlang'ich", t:'Blue Team: himoya va monitoring', d:'Tizimlarni kuzatish va hodisalarga javob berish.', items:['Loglarni tahlil qilish','SIEM asoslari','Hodisaga javob bosqichlari'] },
+  { cat:'offense', lvl:"O'rta", t:'Penetratsion testlash', d:'Ruxsat bilan zaif joylarni topish va hisobot yozish.', items:['Ruxsat va shartnoma','Tarmoq va veb tahlili','Hisobot yozish'] },
+  { cat:'defense', lvl:"O'rta", t:'Raqamli forensika', d:'Hodisadan keyin dalillarni saqlash va tahlil qilish.', items:['Disk tasviri','Vaqt jadvali','Dalillar zanjiri'] },
+  { cat:'app', lvl:"O'rta", t:'Ilova xavfsizligi (AppSec)', d:'Xavfsiz kod yozish va OWASP tamoyillari.', items:['OWASP Top 10','Xavfsiz kod tekshiruvi','Autentifikatsiya'] },
+  { cat:'cloud', lvl:"O'rta → Ilg'or", t:'Bulut xavfsizligi', d:'Bulut muhitida kirish nazorati va audit.', items:['IAM va minimal ruxsat','Konteyner xavfsizligi','Bulut audit'] },
+  { cat:'grc', lvl:"Boshlang'ich", t:'Muvofiqlik va boshqaruv', d:'Xavflarni baholash va standartlar (ISO 27001).', items:['ISO 27001 asoslari','Xavf baholash','Siyosatlar'] }
+];
+const STEPS = [
+  { t:'Tarmoq asoslari', d:'IP, TCP/UDP, DNS, HTTP, OSI modeli.' },
+  { t:'Linux va terminal', d:'Ruxsatlar, jarayonlar, skript yozish.' },
+  { t:'Dasturlash asoslari', d:'Python yoki Bash.' },
+  { t:'Veb-texnologiyalar', d:'HTML, JavaScript, sessiyalar.' },
+  { t:"Tanlangan yo'nalish", d:"Bitta yo'nalishni chuqur o'rganing." },
+  { t:'Portfolio', d:'Hisobotlar, CTF natijalari, ochiq loyihalar.' }
+];
+const PLATFORMS = [
+  { id:'p1', name:'TryHackMe', url:'https://tryhackme.com', d:"Yangilar uchun yo'naltirilgan xonalar." },
+  { id:'p2', name:'Hack The Box', url:'https://www.hackthebox.com', d:"Ilg'or mashqlar va laboratoriyalar." },
+  { id:'p3', name:'picoCTF', url:'https://picoctf.org', d:'Boshlovchilar uchun bepul CTF.' },
+  { id:'p4', name:'OverTheWire', url:'https://overthewire.org', d:"Linux va asoslarni o'rganish o'yinlari." },
+  { id:'p5', name:'OWASP Juice Shop', url:'https://owasp.org/www-project-juice-shop/', d:"Veb xavfsizligi uchun o'quv ilova." },
+  { id:'p6', name:'PortSwigger Academy', url:'https://portswigger.net/web-security', d:"Veb xavfsizligi bo'yicha bepul kurs." }
+];
+const DEFAULT_CERTS = [
+  { id:'k1', name:'CompTIA Security+', org:'CompTIA', desc:'Kiberxavfsizlikning asosiy xalqaro sertifikati.' },
+  { id:'k2', name:'eJPT', org:'INE', desc:'Penetratsion testlashga kirish sertifikati.' },
+  { id:'k3', name:'CySA+', org:'CompTIA', desc:"Tahlil va monitoring bo'yicha sertifikat." },
+  { id:'k4', name:'ISO/IEC 27001 Foundation', org:'PECB', desc:"Axborot xavfsizligini boshqarish asoslari." },
+  { id:'k5', name:'AWS Security – Specialty', org:'Amazon Web Services', desc:"Bulut xavfsizligi bo'yicha sertifikat." }
+];
+const DEFAULT_ADS = [
+  { id:'a1', title:'Sizning reklamangiz shu yerda', text:'Kiberxavfsizlik kurslari va sertifikatlarni reklama qiling.', link:'' },
+  { id:'a2', title:'Reklama uchun joy', text:'Admin panel orqali reklamalarni boshqarishingiz mumkin.', link:'' }
+];
+const QUIZ = [
+  { q:"Tizimni sinash uchun ruxsat nima uchun muhim?", o:['Ruxsat shart emas','Qonuniy va etik chegarani belgilaydi','Faqat tezlikni oshiradi'], a:1, e:"Yozma ruxsat sinovni qonuniy qiladi va sizni himoya qiladi." },
+  { q:"Blue Team asosan nima bilan shug'ullanadi?", o:['Ruxsatsiz kirish','Himoya, monitoring va hodisalarga javob','Faqat reklama'], a:1, e:"Blue Team tizimlarni kuzatadi va hujumlarga javob beradi." },
+  { q:"Zaiflik topilganda eng to'g'ri harakat?", o:["Hammaga e'lon qilish","Mas'uliyat bilan xabar berish","Ma'lumotni o'zida saqlash"], a:1, e:"Mas'uliyatli oshkor qilish tizimni tuzatishga yordam beradi." },
+  { q:"Qaysi yo'nalish xavf va standartlar bilan ishlaydi?", o:['Penetratsion testlash','Muvofiqlik va boshqaruv (GRC)','Raqamli forensika'], a:1, e:"GRC xavf, siyosat va standartlar (masalan ISO 27001) bilan shug'ullanadi." },
+  { q:"Shaxsiy ma'lumotlar bilan ishlashda qaysi qoida to'g'ri?", o:['Nusxalab tarqatish mumkin','Faqat zarur darajada va himoyalangan holda','Ular himoyalanmaydi'], a:1, e:"Ma'lumotni minimallashtirish va himoya qilish asosiy etika qoidasi." }
+];
+
+/* ========== SAQLASH ========== */
+const getUsers = () => load('cp_users', {});
+const setUsers = u => save('cp_users', u);
+const getAds = () => load('cp_ads', DEFAULT_ADS);
+const getCerts = () => load('cp_certs', DEFAULT_CERTS);
+const getMsgs = () => load('cp_msgs', []);
+
+function me() {
+  const s = load('cp_session', null);
+  const u = s && getUsers()[s];
+  return u ? { name: s, ...u } : null;
+}
+function prog() {
+  const m = me(), p = (m && m.progress) || {};
+  return { steps: p.steps || {}, plats: p.plats || {}, earned: p.earned || {} };
+}
+function patchProg(fn) {
+  const s = load('cp_session', null), users = getUsers();
+  if (!s || !users[s]) return;
+  const p = users[s].progress = users[s].progress || {};
+  p.steps = p.steps || {}; p.plats = p.plats || {}; p.earned = p.earned || {};
+  fn(p);
+  setUsers(users);
+}
+const isAdmin = () => { const m = me(); return !!(m && m.role === 'admin'); };
+
+async function ensureAdmin() {
+  const users = getUsers();
+  if (!users.admin) {
+    users.admin = { hash: await hashPass('admin2026'), role: 'admin', progress: {} };
+    setUsers(users);
+  }
+}
+
+/* ========== SAHIFALAR ========== */
+const VIEWS = { landing: 'vLanding', auth: 'vAuth', app: 'vApp', admin: 'vAdmin' };
+function show(name) {
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#' + VIEWS[name]).classList.add('active');
+  scrollTo(0, 0);
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.go;
+  if (g === 'auth') { setTab(b.dataset.tab || 'login'); show('auth'); }
+  else if (g === 'app') enterApp();
+  else if (g === 'admin') enterAdmin();
+  else show(g);
+}));
+$$('[data-logout]').forEach(b => b.addEventListener('click', () => {
+  localStorage.removeItem('cp_session');
+  show('landing');
+}));
+
+/* ========== REKLAMALAR ========== */
+let adIdx = 0;
+function adHTML(a) {
+  const link = a.link ? `<br><a href="${esc(a.link)}" target="_blank" rel="noopener">Batafsil →</a>` : '';
+  return `<div class="ad"><span class="tag">REKLAMA</span><b>${esc(a.title)}</b><p>${esc(a.text)}</p>${link}</div>`;
+}
+function renderAds() {
+  const ads = getAds();
+  if (!ads.length) { ['#adsTop', '#adsAuth', '#adsSide'].forEach(s => $(s).innerHTML = ''); return; }
+  adIdx %= ads.length;
+  const one = adHTML(ads[adIdx]);
+  $('#adsTop').innerHTML = one;
+  $('#adsAuth').innerHTML = one;
+  $('#adsSide').innerHTML = ads.map(adHTML).join('');
+}
+setInterval(() => {
+  const n = getAds().length;
+  if (n) { adIdx = (adIdx + 1) % n; renderAds(); }
+}, 5000);
+
+/* ========== FON ANIMATSIYASI ========== */
+const cv = $('#fx'), cx = cv.getContext('2d');
+let pts = [], mouse = { x: -999, y: -999 };
+function resizeFx() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const n = Math.min(90, Math.floor(innerWidth * innerHeight / 18000));
+  pts = Array.from({ length: n }, () => ({
+    x: Math.random() * cv.width, y: Math.random() * cv.height,
+    vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4
+  }));
+}
+addEventListener('resize', resizeFx); resizeFx();
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+function frame() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+    if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+  });
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    cx.fillStyle = 'rgba(61,255,160,.7)';
+    cx.beginPath(); cx.arc(a.x, a.y, 1.5, 0, Math.PI * 2); cx.fill();
+    for (let j = i + 1; j < pts.length; j++) {
+      const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 130) {
+        cx.strokeStyle = `rgba(34,195,255,${(1 - d / 130) * .25})`;
+        cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+      }
+    }
+    const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+    if (md < 160) {
+      cx.strokeStyle = `rgba(61,255,160,${(1 - md / 160) * .5})`;
+      cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ========== AKKAUNT ========== */
+function setTab(t) {
+  $('#tabLogin').classList.toggle('on', t === 'login');
+  $('#tabRegister').classList.toggle('on', t === 'register');
+  $('#formLogin').classList.toggle('hidden', t !== 'login');
+  $('#formRegister').classList.toggle('hidden', t !== 'register');
+}
+$('#tabLogin').addEventListener('click', () => setTab('login'));
+$('#tabRegister').addEventListener('click', () => setTab('register'));
+
+$('#btnRegister').addEventListener('click', async () => {
+  const u = $('#rUser').value.trim(), p = $('#rPass').value, p2 = $('#rPass2').value, m = $('#rMsg');
+  if (u.length < 3) return m.textContent = "Foydalanuvchi nomi kamida 3 belgi bo'lsin.";
+  if (p.length < 6) return m.textContent = "Parol kamida 6 belgi bo'lsin.";
+  if (p !== p2) return m.textContent = 'Parollar bir xil emas.';
+  const users = getUsers();
+  if (users[u]) return m.textContent = 'Bu nom band.';
+  users[u] = { hash: await hashPass(p), role: 'user', progress: {} };
+  setUsers(users);
+  save('cp_session', u);
+  m.textContent = '';
+  ['#rUser', '#rPass', '#rPass2'].forEach(s => $(s).value = '');
+  enterApp();
+});
+
+$('#btnLogin').addEventListener('click', async () => {
+  const u = $('#lUser').value.trim(), p = $('#lPass').value, m = $('#lMsg');
+  const users = getUsers();
+  if (!users[u] || users[u].hash !== await hashPass(p)) return m.textContent = "Nom yoki parol noto'g'ri.";
+  save('cp_session', u);
+  m.textContent = ''; $('#lPass').value = '';
+  users[u].role === 'admin' ? enterAdmin() : enterApp();
+});
+$('#lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnLogin').click(); });
+
+/* ========== ASOSIY SAHIFA ========== */
+let cat = 'all';
+function enterApp() {
+  const m = me();
+  if (!m) return show('landing');
+  $('#who').textContent = m.name + (m.role === 'admin' ? ' (admin)' : '');
+  $('#goAdmin').classList.toggle('hidden', m.role !== 'admin');
+  renderAll();
+  show('app');
+}
+function renderAll() {
+  renderCourses(); renderSteps(); renderPlats(); renderCerts(); renderQuiz(); renderAds();
+}
+
+function renderCourses() {
+  const q = $('#search').value.trim().toLowerCase();
+  const list = COURSES.filter(c => (cat === 'all' || c.cat === cat) && (!q || (c.t + ' ' + c.d).toLowerCase().includes(q)));
+  $('#courses').innerHTML = list.length ? list.map(c => `
+    <article class="card"><span class="lvl">${esc(c.lvl)}</span><h3>${esc(c.t)}</h3>
+    <p>${esc(c.d)}</p><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></article>`).join('')
+    : '<p class="muted">Hech narsa topilmadi.</p>';
+}
+$('#search').addEventListener('input', renderCourses);
+$$('#filters .chip').forEach(ch => ch.addEventListener('click', () => {
+  $$('#filters .chip').forEach(c => c.classList.remove('on'));
+  ch.classList.add('on'); cat = ch.dataset.cat; renderCourses();
+}));
+
+function renderSteps() {
+  const p = prog();
+  $('#steps').innerHTML = STEPS.map((s, i) => {
+    const done = !!p.steps[i];
+    return `<div class="item ${done ? 'done' : ''}"><div><b>${i + 1}. ${esc(s.t)}</b><p>${esc(s.d)}</p></div>
+      <button class="btn small ${done ? 'primary' : ''}" data-step="${i}">${done ? '✓ Bajarildi' : 'Belgilash'}</button></div>`;
+  }).join('');
+  const n = Object.values(p.steps).filter(Boolean).length;
+  $('#stepsText').textContent = `${n} / ${STEPS.length} bajarildi`;
+  $('#stepsBar').style.width = (n / STEPS.length * 100) + '%';
+}
+$('#steps').addEventListener('click', e => {
+  const i = e.target.dataset.step;
+  if (i === undefined) return;
+  patchProg(p => p.steps[i] = !p.steps[i]);
+  renderSteps();
+});
+
+function renderPlats() {
+  const p = prog();
+  $('#plats').innerHTML = PLATFORMS.map(pl => {
+    const done = !!p.plats[pl.id];
+    return `<div class="item ${done ? 'done' : ''}"><div><b>${esc(pl.name)}</b><p>${esc(pl.d)}</p></div>
+      <div class="row"><a class="btn small" href="${esc(pl.url)}" target="_blank" rel="noopener">Saytga o'tish</a>
+      <button class="btn small ${done ? 'primary' : ''}" data-plat="${pl.id}">${done ? "✓ Ko'rildi" : "Ko'rdim"}</button></div></div>`;
+  }).join('');
+}
+$('#plats').addEventListener('click', e => {
+  const id = e.target.dataset.plat;
+  if (!id) return;
+  patchProg(p => p.plats[id] = !p.plats[id]);
+  renderPlats();
+});
+
+function renderCerts() {
+  const p = prog(), list = getCerts();
+  $('#certs').innerHTML = list.length ? list.map(c => `
+    <div class="cert ${p.earned[c.id] ? 'earned' : ''}">
+      <span class="org">${esc(c.org)}</span><h3>${esc(c.name)}</h3>
+      <p>${esc(c.desc)}</p>
+      <div class="row">
+        <label style="display:flex;gap:6px;align-items:center;color:var(--muted);font-size:.88rem;cursor:pointer">
+          <input type="checkbox" data-earn="${c.id}" ${p.earned[c.id] ? 'checked' : ''} style="width:auto;margin:0"> Olganman</label>
+        <button class="btn small" data-cert="${c.id}">Chop etish</button>
+      </div></div>`).join('') : '<p class="muted">Sertifikat qo\'shilmagan.</p>';
+}
+$('#certs').addEventListener('change', e => {
+  const id = e.target.dataset.earn;
+  if (!id) return;
+  patchProg(p => p.earned[id] = e.target.checked);
+  renderCerts();
+});
+$('#certs').addEventListener('click', e => {
+  const id = e.target.dataset.cert;
+  if (!id) return;
+  const c = getCerts().find(x => x.id === id);
+  if (!c) return;
+  const name = (me() && me().name) || '';
+  $('#pCourse').textContent = c.name;
+  $('#pOrg').textContent = c.org;
+  $('#pDate').textContent = new Date().toLocaleDateString('uz-UZ');
+  $('#certHolder').value = name;
+  $('#pName').textContent = name || '—';
+  $('#certModal').classList.add('open');
+});
+$('#certHolder').addEventListener('input', e => $('#pName').textContent = e.target.value.trim() || '—');
+$('#btnPrint').addEventListener('click', () => window.print());
+$('#btnCloseModal').addEventListener('click', () => $('#certModal').classList.remove('open'));
+$('#certModal').addEventListener('click', e => { if (e.target.id === 'certModal') $('#certModal').classList.remove('open'); });
+
+/* ---- Test ---- */
+let qi = 0, qs = 0, answered = false;
+function renderQuiz() {
+  if (qi >= QUIZ.length) {
+    $('#qText').textContent = 'Test tugadi!';
+    $('#qOpts').innerHTML = ''; $('#qExplain').textContent = '';
+    $('#qNext').classList.add('hidden'); $('#qRestart').classList.remove('hidden');
+    $('#qScore').textContent = `Natija: ${qs} / ${QUIZ.length}`;
+    return;
+  }
+  answered = false;
+  const item = QUIZ[qi];
+  $('#qText').textContent = `${qi + 1}/${QUIZ.length}. ${item.q}`;
+  $('#qOpts').innerHTML = item.o.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('');
+  $('#qExplain').textContent = '';
+  $('#qNext').classList.add('hidden'); $('#qRestart').classList.add('hidden');
+  $('#qScore').textContent = '';
+}
+$('#qOpts').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (!b || answered) return;
+  answered = true;
+  const item = QUIZ[qi], i = +b.dataset.i;
+  const btns = $$('#qOpts .opt');
+  btns.forEach(x => x.disabled = true);
+  btns[item.a].classList.add('correct');
+  if (i === item.a) qs++; else b.classList.add('wrong');
+  $('#qExplain').textContent = item.e;
+  $('#qNext').textContent = qi < QUIZ.length - 1 ? 'Keyingi savol' : "Natijani ko'rish";
+  $('#qNext').classList.remove('hidden');
+});
+$('#qNext').addEventListener('click', () => { qi++; renderQuiz(); });
+$('#qRestart').addEventListener('click', () => { qi = 0; qs = 0; renderQuiz(); });
+
+/* ---- Aloqa ---- */
+$('#contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#cName').value.trim(), email = $('#cEmail').value.trim(), text = $('#cText').value.trim();
+  const box = $('#contactMsg');
+  if (!name || !email || !text) { box.className = 'msg err'; return box.textContent = "Barcha maydonlarni to'ldiring."; }
+  const msgs = getMsgs();
+  msgs.unshift({ id: uid(), name, email, text, date: new Date().toLocaleString('uz-UZ') });
+  save('cp_msgs', msgs);
+  $('#contactForm').reset();
+  box.className = 'msg'; box.textContent = 'Rahmat! Xabaringiz qabul qilindi.';
+});
+
+/* ---- AI yordamchi ---- */
+(() => {
+  const history = [];
+  function addAi(role, text) {
+    const d = document.createElement('div');
+    d.className = 'aiM ' + role; d.textContent = text;
+    $('#aiMsgs').appendChild(d);
+    $('#aiMsgs').scrollTop = $('#aiMsgs').scrollHeight;
+    return d;
+  }
+  addAi('bot', "Salom! Men CyberPath yordamchisiman. Kiberxavfsizlik, dasturlash, o'quv yo'li yoki saytdagi bo'limlar haqida so'rashingiz mumkin.");
+  $('#aiBtn').addEventListener('click', () => {
+    $('#aiBox').classList.toggle('open');
+    if ($('#aiBox').classList.contains('open')) $('#aiInput').focus();
+  });
+  $('#aiClose').addEventListener('click', () => $('#aiBox').classList.remove('open'));
+  $('#aiForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('#aiInput').value.trim();
+    if (!text) return;
+    $('#aiInput').value = '';
+    $('#aiSend').disabled = true;
+    addAi('user', text);
+    history.push({ role: 'user', content: text });
+    const wait = addAi('bot', '...');
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-20) })
+      });
+      const data = await r.json();
+      const reply = data.reply || 'Javob olinmadi.';
+      wait.textContent = reply;
+      history.push({ role: 'assistant', content: reply });
+    } catch (err) {
+      wait.textContent = "Serverga ulanib bo'lmadi. server.js ishlayotganini tekshiring.";
+      history.pop();
+    }
+    $('#aiSend').disabled = false;
+    $('#aiInput').focus();
+  });
+})();
+
+/* ========== ADMIN ========== */
+function enterAdmin() {
+  if (!isAdmin()) return show('landing');
+  renderUsers(); renderAdAdmin(); renderCertAdmin(); renderMsgs();
+  show('admin');
+}
+$('#goAdmin').addEventListener('click', enterAdmin);
+$$('[data-pane]').forEach(b => b.addEventListener('click', () => {
+  $$('[data-pane]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.pane));
+}));
+
+function renderUsers() {
+  const users = getUsers();
+  $('#userList').innerHTML = Object.entries(users).map(([n, u]) => {
+    const p = u.progress || {};
+    const steps = Object.values(p.steps || {}).filter(Boolean).length;
+    const certs = Object.values(p.earned || {}).filter(Boolean).length;
+    const btn = u.role === 'admin' ? '<span class="muted" style="font-size:.8rem">Admin</span>'
+      : `<button class="btn danger small" data-deluser="${esc(n)}">O'chirish</button>`;
+    return `<div class="item"><div><b>${esc(n)}</b> <small class="muted">· ${u.role} · ${steps}/${STEPS.length} bosqich · ${certs} sertifikat</small></div>${btn}</div>`;
+  }).join('') || '<p class="muted">Foydalanuvchi yo\'q.</p>';
+}
+$('#userList').addEventListener('click', e => {
+  const n = e.target.dataset.deluser;
+  if (!n || !isAdmin()) return;
+  if (!confirm(`"${n}" hisobini o'chirilsinmi?`)) return;
+  const users = getUsers(); delete users[n]; setUsers(users);
+  renderUsers();
+});
+
+function renderAdAdmin() {
+  const ads = getAds();
+  $('#adList').innerHTML = ads.map(a => `<div class="item"><div><b>${esc(a.title)}</b><p>${esc(a.text)}</p></div>
+    <button class="btn danger small" data-delad="${a.id}">O'chirish</button></div>`).join('') || '<p class="muted">Reklama yo\'q.</p>';
+}
+$('#btnAddAd').addEventListener('click', () => {
+  if (!isAdmin()) return;
+  const title = $('#adTitle').value.trim(), text = $('#adText').value.trim(), link = $('#adLink').value.trim();
+  const m = $('#adMsg');
+  if (!title || !text) { m.className = 'msg err'; return m.textContent = 'Sarlavha va matnni kiriting.'; }
+  const ads = getAds(); ads.push({ id: uid(), title, text, link }); save('cp_ads', ads);
+  ['#adTitle', '#adText', '#adLink'].forEach(s => $(s).value = '');
+  m.className = 'msg'; m.textContent = "Reklama qo'shildi.";
+  renderAdAdmin(); renderAds();
+});
+$('#adList').addEventListener('click', e => {
+  const id = e.target.dataset.delad;
+  if (!id || !isAdmin()) return;
+  save('cp_ads', getAds().filter(a => a.id !== id));
+  renderAdAdmin(); renderAds();
+});
+
+function renderCertAdmin() {
+  const list = getCerts();
+  $('#certAdminList').innerHTML = list.map(c => `<div class="item"><div><b>${esc(c.name)}</b>
+    <p>${esc(c.org)} — ${esc(c.desc)}</p></div><button class="btn danger small" data-delcert="${c.id}">O'chirish</button></div>`).join('')
+    || '<p class="muted">Sertifikat yo\'q.</p>';
+}
+$('#btnAddCert').addEventListener('click', () => {
+  if (!isAdmin()) return;
+  const name = $('#ncName').value.trim(), org = $('#ncOrg').value.trim(), desc = $('#ncDesc').value.trim();
+  const m = $('#ncMsg');
+  if (!name) { m.className = 'msg err'; return m.textContent = 'Nomini kiriting.'; }
+  const list = getCerts(); list.push({ id: uid(), name, org: org || '—', desc }); save('cp_certs', list);
+  ['#ncName', '#ncOrg', '#ncDesc'].forEach(s => $(s).value = '');
+  m.className = 'msg'; m.textContent = "Sertifikat qo'shildi.";
+  renderCertAdmin(); renderCerts();
+});
+$('#certAdminList').addEventListener('click', e => {
+  const id = e.target.dataset.delcert;
+  if (!id || !isAdmin()) return;
+  save('cp_certs', getCerts().filter(c => c.id !== id));
+  renderCertAdmin(); renderCerts();
+});
+
+function renderMsgs() {
+  const msgs = getMsgs();
+  $('#msgList').innerHTML = msgs.map(m => `<div class="item"><div><b>${esc(m.name)}</b> <small class="muted">· ${esc(m.email)}</small>
+    <p>${esc(m.text)}</p><small class="muted">${esc(m.date)}</small></div>
+    <button class="btn danger small" data-delmsg="${m.id}">O'chirish</button></div>`).join('') || '<p class="muted">Xabar yo\'q.</p>';
+}
+$('#msgList').addEventListener('click', e => {
+  const id = e.target.dataset.delmsg;
+  if (!id || !isAdmin()) return;
+  save('cp_msgs', getMsgs().filter(m => m.id !== id));
+  renderMsgs();
+});
+$('#btnClearMsgs').addEventListener('click', () => {
+  if (!isAdmin() || !confirm("Barcha xabarlar o'chirilsinmi?")) return;
+  save('cp_msgs', []); renderMsgs();
+});
+
+$('#btnAdminPass').addEventListener('click', async () => {
+  if (!isAdmin()) return;
+  const a = $('#np1').value, b = $('#np2').value, m = $('#passMsg');
+  if (a.length < 6) { m.className = 'msg err'; return m.textContent = "Parol kamida 6 belgi bo'lsin."; }
+  if (a !== b) { m.className = 'msg err'; return m.textContent = 'Parollar bir xil emas.'; }
+  const users = getUsers(), cur = me();
+  users[cur.name].hash = await hashPass(a); setUsers(users);
+  $('#np1').value = ''; $('#np2').value = '';
+  m.className = 'msg'; m.textContent = 'Parol yangilandi.';
+});
+
+/* ========== ISHGA TUSHIRISH ========== */
+(async () => {
+  await ensureAdmin();
+  renderAds();
+  if (me()) enterApp();
+})();
+</script>
+</body>
+</html>, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+</html>
